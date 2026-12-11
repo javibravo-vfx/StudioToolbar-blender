@@ -103,30 +103,59 @@ json.dump({"vp_color_presets": ["#123456"], "tasks": "1_matchmove,7_fx",
            "task_projects_subs": json.dumps({"7_fx": ["textures", "cache"]})}, open(P.CONFIG_PATH, "w"))
 st = bpy.context.window_manager.stm_setup
 SU.load_into(st, P.cfg_raw())
-check([t.name for t in st.tasks] == ["1_matchmove", "7_fx"] and st.tasks[1].subs == "textures, cache"
-      and st.tasks[0].subs == "textures", [(t.name, t.subs) for t in st.tasks])
-check(st.root == "T:" and [x.name for x in st.subs] == ["1_projects", "2_review", "3_publish"], st.root)
-bpy.ops.stm.setup_list(target="TASKS", action="ADD"); st.tasks[-1].name = "9_comp"; st.tasks[-1].subs = "plates, renders"
+d3 = SU.dept3d(st)
+check([d.name for d in st.depts] == ["3D", "Comp", "DMP"] and d3.has_tasks and not st.depts[1].has_tasks,
+      [(d.name, d.has_tasks) for d in st.depts])
+check([t.name for t in d3.tasks] == ["1_matchmove", "7_fx"] and d3.tasks[1].subs == "textures, cache"
+      and d3.tasks[0].subs == "textures", [(t.name, t.subs) for t in d3.tasks])
+check(st.root == "T:" and [x.name for x in d3.folders] == ["1_projects", "2_review", "3_publish"], st.root)
+check(st.seq_show == "[0-9]*" and st.shot_show == "{project}_*" and st.plates == "_input", "filters + plates")
+# Tasks page edits 3D
+st.tdept = "3D"
+bpy.ops.stm.setup_list(target="TASKS", action="ADD"); d3.tasks[-1].name = "9_comp"; d3.tasks[-1].subs = "plates, renders"
 bpy.ops.stm.setup_list(target="TASKS", action="UP")
-check([t.name for t in st.tasks] == ["1_matchmove", "9_comp", "7_fx"], [t.name for t in st.tasks])
-bpy.ops.stm.setup_list(target="SUBS", action="ADD"); st.subs[-1].name = "4_temp"
+check([t.name for t in d3.tasks] == ["1_matchmove", "9_comp", "7_fx"], [t.name for t in d3.tasks])
+bpy.ops.stm.setup_list(target="FOLDERS", action="ADD"); d3.folders[-1].name = "4_temp"
+# Departments page: Comp's master + inner, a new department with tasks
+st.dept_index = 1
+comp = st.depts[1]
+check(SU.P.master_of(SU._folders(comp), comp.master) == "1_projects", comp.master)
+comp.inner = "refs, luts"
+bpy.ops.stm.setup_list(target="DEPTS", action="ADD")
+fx2 = st.depts[-1]; fx2.name = "FX2"; fx2.has_tasks = True
+check([i[0] for i in SU._tdept_items(st, bpy.context)] == ["3D", "FX2"], "Tasks ▸ Department lists 3D and FX2")
+st.tdept = "FX2"
+bpy.ops.stm.setup_list(target="TASKS", action="ADD"); fx2.tasks[-1].name = "1_sim"; fx2.tasks[-1].subs = "cache"
+bpy.ops.stm.setup_master(dept="FX2", folder="2_review")
+st.dept_index = 0
+check(bpy.ops.stm.setup_list(target="DEPTS", action="REMOVE") == {"CANCELLED"} and len(st.depts) == 4, "3D can't be deleted")
+st.shot_hide = "*_0030"
 check(bpy.ops.stm.setup() == {"FINISHED"}, "setup saves")
 saved = json.load(open(P.CONFIG_PATH))
 check(saved["tasks"] == "1_matchmove,9_comp,7_fx" and saved["vp_color_presets"] == ["#123456"]
       and saved["root_drive"] == "T:" and saved["extra_subs"] == "4_temp", saved)
 check(json.loads(saved["task_projects_subs"])["9_comp"] == ["plates", "renders"], saved["task_projects_subs"])
 check(P.task_projects_subs("9_comp") == ["plates", "renders"], "core sees it")
+dd = {d["name"]: d for d in P.departments()}
+check(dd["Comp"]["inner"] == ["refs", "luts"] and dd["FX2"]["has_tasks"] and dd["FX2"]["master"] == "2_review"
+      and dd["FX2"]["tasks"] == [("1_sim", ["cache"])], dd)
+check("MOR_010_0030" not in P.list_shots("MOR", "010"), "shot filter applied by the core")
 st.preset_name = "studio"; bpy.ops.stm.setup_preset(action="SAVE")
 check("studio" in P.load_presets(), "preset saved")
-st.tasks.clear(); st.preset = "studio"; bpy.ops.stm.setup_preset(action="LOAD")
-check(len(st.tasks) == 3, "preset loaded")
+d3.tasks.clear(); st.preset = "studio"; bpy.ops.stm.setup_preset(action="LOAD")
+check(len(SU.dept3d(st).tasks) == 3 and len(st.depts) == 4, "preset loaded")
 bpy.ops.stm.setup_preset(action="DELETE"); check("studio" not in P.load_presets(), "preset deleted")
 fake = types.SimpleNamespace(layout=L())
 fake._hint = SU.STM_OT_setup._hint
-for name in ("_list", "_draw_project", "_draw_tasks", "_draw_folders", "_draw_output"):
+for name in ("_list", "_draw_project", "_draw_departments", "_draw_tasks", "_draw_output"):
     setattr(fake, name, types.MethodType(getattr(SU.STM_OT_setup, name), fake))
-for tab in ("PROJECT", "TASKS", "FOLDERS", "OUTPUT"):
-    st.tab = tab; SU.STM_OT_setup.draw(fake, bpy.context)
+for tab in ("PROJECT", "DEPARTMENTS", "TASKS", "OUTPUT"):
+    for di in range(len(st.depts)):
+        st.dept_index = di; st.tab = tab; SU.STM_OT_setup.draw(fake, bpy.context)
+ul = types.SimpleNamespace(draw_item=lambda *a: SU.STM_UL_setup.draw_item(None, *a))
+for owner, coll, prop in ((st, st.depts, "dept_index"), (d3, d3.tasks, "task_index"), (d3, d3.folders, "folder_index")):
+    for i, it in enumerate(coll):
+        ul.draw_item(bpy.context, L(), owner, it, 0, owner, prop, i)
 check(True, "setup pages draw")
 os.remove(P.CONFIG_PATH)
 

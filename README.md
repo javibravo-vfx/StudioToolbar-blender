@@ -32,7 +32,7 @@ added to the top bar from the add-on preferences.
 | **SET RENDER** | Render output → `3_publish/<name>_v###/<name>_v###_####.exr` (see below). |
 | **SHOT NAME** | Names renders after the dropdowns instead of the .blend. |
 | **Status** | Last action, fixed width · the clock opens the history. |
-| **⚙** | Pipeline Setup, shared with Max and Houdini. |
+| **⚙** | Pipeline Setup, shared with Max, Maya, Houdini and Nuke. |
 
 ### SET RENDER
 
@@ -48,13 +48,15 @@ Same rules as Max:
 
 ### ⚙ Pipeline Setup
 
-Project (root, prefix, folders that aren't sequences) · Tasks (task folders and the subfolders
-inside each task's scenes folder) · Folders (task subfolders: scenes, review, publish, extras) ·
-Output (snapshots, frame separator) · named presets.
+The same pages as every Studio Toolbar, in a native dialog: **Project** (root, prefix, folder
+filters — Sequence Show `[0-9]*` / Hide, Shot Show `{project}_*` / Hide) · **Departments** (3D, Comp,
+DMP…: with tasks or straight to their folders, master folder ✓, folders inside it, plates folder) ·
+**Tasks** (per department: tasks, folders inside every task, what goes inside the master) · **Output**
+(snapshots, frame separator) · named presets.
 
 ## Shared config
 
-Everything lives in `~/.studio-toolbar/` and is shared with Max and Houdini:
+Everything lives in `~/.studio-toolbar/` and is shared with Max, Maya, Houdini and Nuke:
 
 | File | Contents |
 |---|---|

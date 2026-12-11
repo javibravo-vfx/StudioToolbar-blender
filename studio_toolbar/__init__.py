@@ -40,7 +40,7 @@ except ImportError:                                   # running from the repo: u
     import stm_pipeline as P
 from . import setup_ui
 
-VERSION    = "0.3.0"
+VERSION    = "0.4.0"
 BLEND_EXTS = (".blend",)
 NONE_ID    = "__none__"
 
