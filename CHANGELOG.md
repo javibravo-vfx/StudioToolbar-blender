@@ -1,7 +1,7 @@
 # Changelog
 
 ## 0.4.0
-- **Pipeline Setup unified** with Nuke, Maya, Houdini and Blender — same pages, same file (native dialog):
+- **Pipeline Setup unified** with Nuke, Max, Maya and Houdini — same pages, same file (native dialog):
   - **Project**: root, prefix and **folder filters** like VFX Explorer — Sequence Show `[0-9]*` / Hide
     (3D, SOURCE…), Shot Show `{project}_*` / Hide. Wildcards `* ? [0-9]`, `{project}`; clear Show to list
     every folder, so any studio layout works. The dropdowns follow them.
