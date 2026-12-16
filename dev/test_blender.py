@@ -12,6 +12,7 @@ import bpy
 import studio_toolbar as A
 A.register()
 P = A.P
+P.PIPELINE_DEFAULTS["project_prefix"] = "VFX-"   # the test tree uses Wanka's prefix
 ok = 0
 def check(c, msg):
     global ok
@@ -109,7 +110,8 @@ check([d.name for d in st.depts] == ["3D", "Comp", "DMP"] and d3.has_tasks and n
 check([t.name for t in d3.tasks] == ["1_matchmove", "7_fx"] and d3.tasks[1].subs == "textures, cache"
       and d3.tasks[0].subs == "textures", [(t.name, t.subs) for t in d3.tasks])
 check(st.root == "T:" and [x.name for x in d3.folders] == ["1_projects", "2_review", "3_publish"], st.root)
-check(st.seq_show == "[0-9]*" and st.shot_show == "{project}_*" and st.plates == "_input", "filters + plates")
+check(st.seq_show == "" and st.shot_show == "" and st.shot_hide == "" and st.plates == "_input", "filters off by default + plates")
+check("Example" in P.load_presets(), "Example preset offered")
 # Tasks page edits 3D
 st.tdept = "3D"
 bpy.ops.stm.setup_list(target="TASKS", action="ADD"); d3.tasks[-1].name = "9_comp"; d3.tasks[-1].subs = "plates, renders"

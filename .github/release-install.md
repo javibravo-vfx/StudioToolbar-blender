@@ -7,5 +7,5 @@
 
 For the whole studio, unzip it into `T:\.studio-toolbar\blender\studio_toolbar\` and add `T:\.studio-toolbar\blender` as a local repository with **Custom Directory** — see the [user guide](https://github.com/javibravo-vfx/StudioToolbar-blender/blob/main/docs/USER-GUIDE.md#install).
 
-Nothing else to download. The defaults are Wanka's setup; other studios set the root, prefix and folder filters in ⚙ ▸ Pipeline Setup.
+Nothing else to download. The folder filters are off by default, so any studio layout lists every folder; set the root, prefix and filters in ⚙ ▸ Pipeline Setup (Preset ▸ *Example* loads a ready-made example).
 Settings are saved per user in `~/.studio-toolbar/`, shared with the other Studio Toolbars.

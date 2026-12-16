@@ -66,7 +66,7 @@ class STM_Setup(bpy.types.PropertyGroup):
                              ("OUTPUT", "Output", "Snapshots and render frame numbering")],
                       default="PROJECT")
     root:      StringProperty(name="Root path", description="Root drive or path where projects live  (e.g.  T:  or  //server/projects)")
-    prefix:    StringProperty(name="Project prefix", description="Prefix that identifies project folders (e.g. VFX- → VFX-MOR…)")
+    prefix:    StringProperty(name="Project prefix", description="Prefix that identifies project folders (e.g. VFX- → VFX-MOR…). Empty = every folder in the root is a project")
     seq_show:  StringProperty(name="Sequence  ·  Show", description="Sequence / episode folders listed — comma-separated, wildcards * ? [0-9]")
     exclude:   StringProperty(name="Hide", description="Folders inside a project that are not sequences — comma-separated")
     shot_show: StringProperty(name="Shot  ·  Show", description="Shot folders listed — {project} = the project code")
@@ -109,7 +109,7 @@ def tdept(st):
 
 def load_into(st, cfg):
     st.root      = str(cfg.get("root_drive", "T:"))
-    st.prefix    = str(cfg.get("project_prefix", "VFX-"))
+    st.prefix    = str(cfg.get("project_prefix", "") or "")
     st.exclude   = str(cfg.get("seq_exclude", ""))
     st.seq_show  = str(cfg.get("seq_show", ""))
     st.shot_show = str(cfg.get("shot_show", ""))
@@ -196,7 +196,7 @@ def _found_projects(root, prefix):
     if _FOUND["key"] == key and time.monotonic() - _FOUND["t"] < 3:
         return _FOUND["val"]
     scan = root + os.sep if root.endswith(":") else root
-    val = None if not P.reachable(scan, 2.0) else sorted(d[len(prefix):] for d in P.listdirs(scan) if d.startswith(prefix))
+    val = None if not P.reachable(scan, 2.0) else sorted(d[len(prefix):] for d in P.listdirs(scan) if P.is_project_dir(d, prefix))
     _FOUND.update(key=key, t=time.monotonic(), val=val)
     return val
 
@@ -371,10 +371,10 @@ class STM_OT_setup(bpy.types.Operator):
             c = s.column(); c.use_property_split = True; c.use_property_decorate = False; c.prop(st, show)
             c = s.column(); c.use_property_split = True; c.use_property_decorate = False; c.prop(st, hide)
         self._hint(box.column(), "Comma-separated · wildcards  * ? [0-9]  · not case-sensitive · {project} = the project code.")
-        self._hint(box.column(), "Empty Show = every folder, so any studio layout works.")
+        self._hint(box.column(), "Empty Show = every folder, so any studio layout works  (e.g.  [0-9]*  ·  {project}_*  — see Preset ▸ Example).")
         col = lay.column()
         root = st.root.strip().rstrip("\\/") or "T:"
-        pfx = st.prefix.strip() or "VFX-"
+        pfx = st.prefix.strip()
         col.label(text=f"Project folders look like:   {root}{os.sep if ':' in root else '/'}{pfx}MYPROJECT")
         found = _found_projects(root, pfx)
         if found is None:
@@ -384,7 +384,7 @@ class STM_OT_setup(bpy.types.Operator):
             col.label(text=f"{len(found)} project{'s' if len(found) != 1 else ''} found:  " + ", ".join(found[:10]) + more,
                       icon="CHECKMARK")
         else:
-            col.label(text=f"No folders starting with “{pfx}” in this root", icon="QUESTION")
+            col.label(text=f"No folders starting with “{pfx}” in this root" if pfx else "No folders in this root", icon="QUESTION")
         if os.environ.get("STM_ROOT"):
             self._hint(col, f"This machine overrides the root with STM_ROOT = {os.environ['STM_ROOT']}", "INFO")
 
