@@ -105,7 +105,7 @@ json.dump({"vp_color_presets": ["#123456"], "tasks": "1_matchmove,7_fx",
 st = bpy.context.window_manager.stm_setup
 SU.load_into(st, P.cfg_raw())
 d3 = SU.dept3d(st)
-check([d.name for d in st.depts] == ["3D", "Comp", "DMP"] and d3.has_tasks and not st.depts[1].has_tasks,
+check([d.name for d in st.depts] == ["3D", "DMP", "Comp"] and d3.has_tasks and not st.depts[1].has_tasks,
       [(d.name, d.has_tasks) for d in st.depts])
 check([t.name for t in d3.tasks] == ["1_matchmove", "7_fx"] and d3.tasks[1].subs == "textures, cache"
       and d3.tasks[0].subs == "textures", [(t.name, t.subs) for t in d3.tasks])
@@ -123,8 +123,8 @@ bpy.ops.stm.setup_list(target="TASKS", action="UP")
 check([t.name for t in d3.tasks] == ["1_matchmove", "9_comp", "7_fx"], [t.name for t in d3.tasks])
 bpy.ops.stm.setup_list(target="FOLDERS", action="ADD"); d3.folders[-1].name = "4_temp"
 # Departments page: Comp's master + inner, a new department with tasks
-st.dept_index = 1
-comp = st.depts[1]
+st.dept_index = 2
+comp = next(d for d in st.depts if d.name == "Comp")
 check(SU.P.master_of(SU._folders(comp), comp.master) == "1_projects", comp.master)
 comp.inner = "refs, luts"
 bpy.ops.stm.setup_list(target="DEPTS", action="ADD")
