@@ -51,7 +51,7 @@ Same rules as Max:
 ### ⚙ Pipeline Setup
 
 The same pages as every Studio Toolbar, in a native dialog: **Project** (root, prefix, folder
-filters — Sequence Show / Hide, Shot Show / Hide, off by default; e.g. `[0-9]*` and `{project}_*` in Preset ▸ *Example*) · **Departments** (3D, Comp,
+filters — Sequence Show / Hide, Shot Show / Hide, off by default; e.g. `[0-9]*` and `{project}_*` in *Load example*) · **Departments** (3D, Comp,
 DMP…: with tasks or straight to their folders, master folder ✓, folders inside it, plates folder) ·
 **Tasks** (per department: tasks, folders inside every task, what goes inside the master) · **Output**
 (snapshots, frame separator) · named presets.

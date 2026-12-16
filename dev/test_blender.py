@@ -111,7 +111,11 @@ check([t.name for t in d3.tasks] == ["1_matchmove", "7_fx"] and d3.tasks[1].subs
       and d3.tasks[0].subs == "textures", [(t.name, t.subs) for t in d3.tasks])
 check(st.root == "T:" and [x.name for x in d3.folders] == ["1_projects", "2_review", "3_publish"], st.root)
 check(st.seq_show == "" and st.shot_show == "" and st.shot_hide == "" and st.plates == "_input", "filters off by default + plates")
-check("Example" in P.load_presets(), "Example preset offered")
+check("Example" not in P.load_presets(), "no Example in the presets")
+bpy.ops.stm.setup_preset(action="EXAMPLE")
+check(st.prefix == "VFX-" and st.seq_show == "[0-9]*" and st.shot_hide == "_*" and [d.name for d in st.depts] == ["3D", "DMP", "Comp"]
+      and st.plates == "_input", "Load example fills every page")
+SU.load_into(st, P.cfg_raw())
 # Tasks page edits 3D
 st.tdept = "3D"
 bpy.ops.stm.setup_list(target="TASKS", action="ADD"); d3.tasks[-1].name = "9_comp"; d3.tasks[-1].subs = "plates, renders"

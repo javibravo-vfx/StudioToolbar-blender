@@ -294,18 +294,22 @@ class STM_OT_setup_preset(bpy.types.Operator):
     bl_idname = "stm.setup_preset"
     bl_label = "Preset"
     bl_options = {"INTERNAL"}
-    action: EnumProperty(items=[("LOAD", "Load", ""), ("SAVE", "Save", ""), ("DELETE", "Delete", "")])
+    action: EnumProperty(items=[("LOAD", "Load", ""), ("SAVE", "Save", ""), ("DELETE", "Delete", ""), ("EXAMPLE", "Example", "")])
 
     @classmethod
     def description(cls, context, props):
         return {"LOAD": "Load the selected preset into this dialog (applied when you press Save & Apply)",
                 "SAVE": "Save the current settings as a preset with this name (shared with the other toolbars)",
-                "DELETE": "Delete the selected preset"}[props.action]
+                "DELETE": "Delete the selected preset",
+                "EXAMPLE": "Fill every page with a ready-made studio setup: root, prefix, filters, departments, "
+                           "tasks and their folders, snapshots and plates (applied when you press Save & Apply)"}[props.action]
 
     def execute(self, context):
         st = context.window_manager.stm_setup
         presets = P.load_presets()
-        if self.action == "LOAD":
+        if self.action == "EXAMPLE":
+            load_into(st, dict(P.cfg_raw(), **P.EXAMPLE_SETUP))
+        elif self.action == "LOAD":
             if st.preset in presets:
                 load_into(st, dict(P.cfg_raw(), **presets[st.preset]))
         elif self.action == "SAVE":
@@ -355,6 +359,8 @@ class STM_OT_setup(bpy.types.Operator):
         except TypeError:
             row.prop(st, "preset_name", text="")
         row.operator("stm.setup_preset", text="Save as").action = "SAVE"
+        row.separator()
+        row.operator("stm.setup_preset", text="Load example").action = "EXAMPLE"
         box.label(text=f"Saved to {P.CONFIG_PATH}  ·  shared with Max, Maya, Houdini and Nuke", icon="INFO")
 
     @staticmethod
@@ -371,7 +377,7 @@ class STM_OT_setup(bpy.types.Operator):
             c = s.column(); c.use_property_split = True; c.use_property_decorate = False; c.prop(st, show)
             c = s.column(); c.use_property_split = True; c.use_property_decorate = False; c.prop(st, hide)
         self._hint(box.column(), "Comma-separated · wildcards  * ? [0-9]  · not case-sensitive · {project} = the project code.")
-        self._hint(box.column(), "Empty Show = every folder, so any studio layout works  (e.g.  [0-9]*  ·  {project}_*  — see Preset ▸ Example).")
+        self._hint(box.column(), "Empty Show = every folder, so any studio layout works  (e.g.  [0-9]*  ·  {project}_*  — see Load example).")
         col = lay.column()
         root = st.root.strip().rstrip("\\/") or "T:"
         pfx = st.prefix.strip()
